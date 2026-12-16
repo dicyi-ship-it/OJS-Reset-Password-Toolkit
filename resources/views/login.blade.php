@@ -1,0 +1,2 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Login Admin</title><link rel="stylesheet" href="/admin.css"><main style="max-width:400px"><h1>Admin IT · OJS</h1><form method="post" action="/login">@csrf
+<p role="alert">{{ $errors->first() }}</p><label>Username OJS<input name="username" required></label><label>Password OJS<input type="password" name="password" required></label><button>Masuk</button></form></main></html>
