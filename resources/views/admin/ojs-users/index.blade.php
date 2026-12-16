@@ -7,8 +7,8 @@
 <script src="/manager.js?v=3" defer></script><script src="/cdn.min.js" defer></script>
 </head>
 <body><main x-data="manager">
-<header><strong>ADMIN IT &nbsp; / &nbsp; OJS</strong><form method="post" action="/logout">@csrf<button class="secondary">Keluar</button></form></header>
-<h1>Kelola akun OJS</h1><small>Versi 5 &middot; Verifikasi perubahan akun</small>
+<header><strong>Pengelola Jurnal</strong><form method="post" action="/logout">@csrf<button class="secondary">Keluar</button></form></header>
+<h1>Kelola akun OJS</h1><small>Cari akun untuk mereset password atau mengubah statusnya.</small>
 <form class="search"><input name="q" autofocus minlength="2" maxlength="120" placeholder="Username, email, atau nama" aria-label="Cari akun" value="{{ $q }}"><button>Cari akun</button></form>
 <p>{{ $errors->first() }}</p>
 <section><h2>{{ $q === '' ? 'Daftar author' : 'Hasil pencarian akun' }}</h2>

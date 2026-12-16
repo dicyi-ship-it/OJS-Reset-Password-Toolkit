@@ -47,6 +47,11 @@ class OjsTest extends TestCase
         $this->postJson($this->path.'/1/status', $this->data)->assertOk();
     }
 
+    public function test_login_page()
+    {
+        $this->get('/login')->assertOk()->assertSee('Pengelola Jurnal')->assertDontSee('Admin IT');
+    }
+
     public function test_access()
     {
         $this->get($this->path)->assertRedirect('/login');
