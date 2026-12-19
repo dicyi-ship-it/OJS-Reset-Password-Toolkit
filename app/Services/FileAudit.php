@@ -12,11 +12,11 @@ class FileAudit
         return config('services.ojs.audit');
     }
 
-    public static function append(array $data): array
+    public static function append(array $data, ?string $path = null): array
     {
         $data += ['id' => (string) Str::uuid(), 'created_at' => now()->toDateTimeString(), 'outcome' => 'pending'];
         $line = json_encode($data, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
-        if (file_put_contents(self::path(), $line, FILE_APPEND | LOCK_EX) !== strlen($line)) {
+        if (file_put_contents($path ?? self::path(), $line, FILE_APPEND | LOCK_EX) !== strlen($line)) {
             throw new RuntimeException;
         }
 

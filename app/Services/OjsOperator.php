@@ -10,7 +10,7 @@ class OjsOperator
 {
     private function account(string $column, $value)
     {
-        return DB::connection('ojs_db')->table('users')->where($column, $value)->where('disabled', 0)->whereNull('auth_id')->whereRaw('COALESCE(must_change_password,0)=0')->first(['user_id', 'username', 'password']);
+        return DB::connection('ojs_db')->table('users')->where($column, $value)->where('disabled', 0)->whereNull('auth_id')->whereRaw('COALESCE(must_change_password,0)=0')->first(['user_id', 'username', 'email', 'password']);
     }
 
     private function groups()
@@ -57,7 +57,7 @@ class OjsOperator
         try {
             $row = $this->account('user_id', $r->session()->get('operator'));
             if ($row && hash_equals($this->signature($row), (string) $r->session()->get('signature')) && ($scope = $this->scope($row))) {
-                return new GenericUser(['id' => $row->user_id, 'name' => $row->username, 'is_admin' => true, 'scope' => $scope]);
+                return new GenericUser(['id' => $row->user_id, 'name' => $row->username, 'email' => $row->email, 'is_admin' => true, 'scope' => $scope]);
             }
         } catch (\Throwable) {
         }
