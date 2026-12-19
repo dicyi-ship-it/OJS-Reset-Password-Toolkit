@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Apresiasi reviewer | OJS Toolkit</title>
-    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=11">
+    <link rel="icon" type="image/png" href="{{ asset('logo-i-tech.png') }}">
+    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=12">
     <script src="{{ asset('reviewers.js') }}?v=2" defer></script>
     <script src="{{ asset('cdn.min.js') }}" defer></script>
 </head>

@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk | OJS Toolkit</title>
-    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=7">
+    <link rel="icon" type="image/png" href="{{ asset('logo-i-tech.png') }}">
+    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=12">
     <script src="{{ asset('cdn.min.js') }}" defer></script>
 </head>
 <body class="login">

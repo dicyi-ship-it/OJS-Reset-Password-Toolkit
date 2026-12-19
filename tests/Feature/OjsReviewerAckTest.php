@@ -86,7 +86,7 @@ class OjsReviewerAckTest extends TestCase
         $preview->assertJsonPath('to', 'reviewer@example.test')->assertJsonPath('cc.0', 'copy@example.test')
             ->assertJsonPath('title', 'Judul & Kajian');
         $this->assertStringContainsString('Catatan &lt;script&gt;', $preview->json('html'));
-        $this->assertStringContainsString('/ojs-email-logo.png', $preview->json('html'));
+        $this->assertStringContainsString('/logo-i-tech.png', $preview->json('html'));
         config(['services.ojs.email_logo_url' => 'https://journal.example.test/logo.png']);
         $this->assertStringContainsString('https://journal.example.test/logo.png',
             $this->getJson(self::URL.'/1/preview')->assertOk()->json('html'));
@@ -167,7 +167,7 @@ class OjsReviewerAckTest extends TestCase
         $this->assertSame('other@example.test', $mail->getTo()[0]->getAddress());
         $this->assertSame('Contoh email apresiasi', $mail->getSubject());
         $this->assertSame('Isi email uji yang ditulis admin.', $mail->getTextBody());
-        $this->assertStringContainsString('/ojs-email-logo.png', $mail->getHtmlBody());
+        $this->assertStringContainsString('/logo-i-tech.png', $mail->getHtmlBody());
         $this->assertSame([], $mail->getCc());
         $this->assertDatabaseCount('ojs_reviewer_ack_logs', 0);
     }

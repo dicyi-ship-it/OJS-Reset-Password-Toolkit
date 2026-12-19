@@ -49,7 +49,16 @@ button:disabled { opacity: .65; cursor: wait; }
     text-decoration: none;
 }
 
-.icon-brand { width: 39px; height: 39px; stroke: none; }
+.icon-brand {
+    display: block;
+    flex: none;
+    width: clamp(76px, 25vw, 124px);
+    height: auto;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+}
 
 .button {
     display: inline-flex;
@@ -138,7 +147,6 @@ button:disabled { opacity: .65; cursor: wait; }
     mask-image: linear-gradient(135deg, transparent 26%, #000 95%);
 }
 
-.login-brand .brand .icon { outline: 1px solid #a8c1ff70; border-radius: 11px; }
 .login-brand-copy p { margin-bottom: 9px; color: #b9d9ff; font-size: .88rem; font-weight: 650; }
 .login-brand-copy h2 { font-size: clamp(2.2rem, 4.5vw, 4.6rem); line-height: 1; letter-spacing: -.055em; }
 .login-platform { margin-top: auto; color: #cee0ff; font-size: .875rem; }
