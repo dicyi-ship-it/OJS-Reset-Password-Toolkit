@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kelola akun OJS | OJS Toolkit</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon-i-tech.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon-i-tech.png') }}">
     <link rel="stylesheet" href="{{ asset('admin.css') }}?v=12">
     <script src="{{ asset('manager.js') }}?v=3" defer></script>
     <script src="{{ asset('cdn.min.js') }}" defer></script>
