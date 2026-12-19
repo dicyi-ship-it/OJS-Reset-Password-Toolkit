@@ -67,7 +67,7 @@ class OjsReviewerAckController extends Controller
         try {
             $row = $this->directory->details($request->user())->where('ra.review_id', $reviewId)->first();
             abort_unless($row, 404, 'Review tidak ditemukan atau tidak lagi memenuhi syarat.');
-            $review = $this->directory->present($row);
+            $review = $this->directory->forEmail($row);
             $mail = new OjsReviewerAckMail($review, $input['custom_note'] ?? null);
             $last = $this->history->last($reviewId);
 
@@ -165,7 +165,7 @@ class OjsReviewerAckController extends Controller
             $row->submission_title = $lastSent->submission_title;
             $row->journal_name = $lastSent->journal_name;
         }
-        $review = $this->directory->present($row);
+        $review = $this->directory->forEmail($row, publishedOnly: true);
         if ($fromHistory) {
             $review->reviewer_name = $lastSent->reviewer_name;
         }

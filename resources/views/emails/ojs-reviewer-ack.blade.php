@@ -14,6 +14,10 @@
             <dl style="padding:16px;background:#f0f5ff">
                 <dt style="font-weight:bold">Judul Naskah</dt>
                 <dd style="margin:0 0 8px">{{ $review->submission_title }}</dd>
+                @if (! empty($review->author_names))
+                    <dt style="font-weight:bold">Penulis</dt>
+                    <dd style="margin:0 0 8px">{{ implode('; ', $review->author_names) }}</dd>
+                @endif
                 <dt style="font-weight:bold">ID Naskah</dt>
                 <dd style="margin:0 0 8px">#{{ $review->submission_id }}</dd>
                 <dt style="font-weight:bold">Putaran Review</dt>

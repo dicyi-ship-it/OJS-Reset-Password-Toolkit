@@ -45,7 +45,7 @@ class OjsReviewerAcknowledgment
                     return ['Review tidak ditemukan atau tidak lagi memenuhi syarat.', 404];
                 }
 
-                $review = $this->directory->present($row);
+                $review = $this->directory->forEmail($row);
                 if (! filter_var($review->reviewer_email, FILTER_VALIDATE_EMAIL)) {
                     return ['Alamat email reviewer tidak valid.', 422];
                 }

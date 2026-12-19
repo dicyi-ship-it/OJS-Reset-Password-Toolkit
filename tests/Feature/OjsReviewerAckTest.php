@@ -35,11 +35,13 @@ class OjsReviewerAckTest extends TestCase
         foreach ([
             'users(user_id integer primary key, username text, email text)',
             'user_settings(user_id integer, locale text, setting_name text, setting_value text)',
-            'submissions(submission_id integer primary key, context_id integer, current_publication_id integer)',
-            'publications(publication_id integer primary key, submission_id integer)',
+            'submissions(submission_id integer primary key, context_id integer, current_publication_id integer, locale text)',
+            'publications(publication_id integer primary key, submission_id integer, status integer)',
+            'authors(author_id integer primary key, publication_id integer, seq real)',
+            'author_settings(author_id integer, locale text, setting_name text, setting_value text)',
             'publication_settings(publication_id integer, locale text, setting_name text, setting_value text)',
             'journal_settings(journal_id integer, locale text, setting_name text, setting_value text)',
-            'review_assignments(review_id integer primary key, submission_id integer, reviewer_id integer, round integer, date_assigned datetime, date_confirmed datetime, date_completed datetime, date_acknowledged datetime, declined integer, cancelled integer)',
+            'review_assignments(review_id integer primary key, submission_id integer, reviewer_id integer, round integer, date_assigned datetime, date_confirmed datetime, date_completed datetime, date_acknowledged datetime, declined integer, cancelled integer, review_method integer)',
         ] as $table) {
             $this->ojs->statement('create table '.$table);
         }
@@ -52,11 +54,11 @@ class OjsReviewerAckTest extends TestCase
         ]);
 
         foreach ([1, 2, 3] as $id) {
-            $this->ojs->table('submissions')->insert(['submission_id' => $id, 'context_id' => $id === 2 ? 9 : 5, 'current_publication_id' => $id]);
-            $this->ojs->table('publications')->insert(['publication_id' => $id, 'submission_id' => $id]);
+            $this->ojs->table('submissions')->insert(['submission_id' => $id, 'context_id' => $id === 2 ? 9 : 5, 'current_publication_id' => $id, 'locale' => 'id']);
+            $this->ojs->table('publications')->insert(['publication_id' => $id, 'submission_id' => $id, 'status' => 3]);
             $this->ojs->table('review_assignments')->insert([
                 'review_id' => $id, 'reviewer_id' => 10, 'submission_id' => $id, 'round' => 2,
-                'date_completed' => '2026-12-18 10:00:00', 'declined' => 0, 'cancelled' => (int) ($id === 3),
+                'date_completed' => '2026-12-18 10:00:00', 'declined' => 0, 'cancelled' => (int) ($id === 3), 'review_method' => 2,
             ]);
         }
         $this->ojs->table('publication_settings')->insert([
@@ -65,6 +67,18 @@ class OjsReviewerAckTest extends TestCase
             ['publication_id' => 2, 'locale' => 'en', 'setting_name' => 'title', 'setting_value' => 'Jurnal luar scope'],
         ]);
         $this->ojs->table('journal_settings')->insert(['journal_id' => 5, 'setting_name' => 'name', 'setting_value' => 'Jurnal contoh']);
+        $this->ojs->table('authors')->insert([
+            ['author_id' => 1, 'publication_id' => 1, 'seq' => 1],
+            ['author_id' => 2, 'publication_id' => 1, 'seq' => 0],
+            ['author_id' => 3, 'publication_id' => 2, 'seq' => 0],
+        ]);
+        $this->ojs->table('author_settings')->insert([
+            ['author_id' => 1, 'locale' => 'id', 'setting_name' => 'preferredPublicName', 'setting_value' => 'Penulis Kedua'],
+            ['author_id' => 2, 'locale' => 'id', 'setting_name' => 'givenName', 'setting_value' => 'Sari'],
+            ['author_id' => 2, 'locale' => 'id', 'setting_name' => 'familyName', 'setting_value' => 'Pratama'],
+            ['author_id' => 2, 'locale' => 'en', 'setting_name' => 'givenName', 'setting_value' => 'Other locale'],
+            ['author_id' => 3, 'locale' => 'id', 'setting_name' => 'givenName', 'setting_value' => 'Di luar jurnal'],
+        ]);
     }
 
     private function login(): void
@@ -86,6 +100,7 @@ class OjsReviewerAckTest extends TestCase
         $preview->assertJsonPath('to', 'reviewer@example.test')->assertJsonPath('cc.0', 'copy@example.test')
             ->assertJsonPath('title', 'Judul & Kajian');
         $this->assertStringContainsString('Catatan &lt;script&gt;', $preview->json('html'));
+        $this->assertStringContainsString('Sari Pratama; Penulis Kedua', $preview->json('html'));
         $this->assertStringContainsString('/logo-i-tech.png', $preview->json('html'));
         config(['services.ojs.email_logo_url' => 'https://journal.example.test/logo.png']);
         $this->assertStringContainsString('https://journal.example.test/logo.png',
@@ -93,6 +108,8 @@ class OjsReviewerAckTest extends TestCase
         $this->getJson(self::URL.'/2/preview')->assertNotFound();
         $this->postJson(self::URL.'/2/send', ['revision' => 0])->assertNotFound();
         $this->getJson(self::URL.'/3/preview')->assertNotFound();
+        $this->ojs->table('publications')->where('publication_id', 1)->update(['status' => 1]);
+        $this->getJson(self::URL.'/1/preview')->assertOk()->assertDontSee('Sari Pratama');
     }
 
     public function test_smtp_acceptance_updates_ojs_and_stale_previews_cannot_resend(): void
@@ -121,6 +138,7 @@ class OjsReviewerAckTest extends TestCase
         $this->assertSame('reply@example.test', $mail->getReplyTo()[0]->getAddress());
         $this->assertSame('copy@example.test', $mail->getCc()[0]->getAddress());
         $this->assertStringContainsString('Judul & Kajian', $mail->getTextBody());
+        $this->assertStringContainsString('Penulis: Sari Pratama; Penulis Kedua', $mail->getTextBody());
         $this->assertStringContainsString('Judul &amp; Kajian', $mail->getHtmlBody());
         $this->assertStringNotContainsString('&lt;b&gt;Judul', $mail->getHtmlBody());
     }
